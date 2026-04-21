@@ -5,7 +5,7 @@ import os
 from datetime import date
 
 from .amadeus import AmadeusClient
-from .date_utils import december_dates_in_range
+from .service import best_quote, search_december_flights
 
 
 def parse_args() -> argparse.Namespace:
@@ -43,41 +43,35 @@ def main() -> None:
     start = date.fromisoformat(args.start_date)
     end = date.fromisoformat(args.end_date)
 
-    search_dates = december_dates_in_range(start, end)
-    if not search_dates:
-        raise SystemExit("No December dates found in the provided range.")
-
     client = AmadeusClient(client_id=client_id, client_secret=client_secret)
-
-    quotes = []
-    for dep_date in search_dates:
-        quote = client.get_cheapest_price(
-            origin=args.origin.upper(),
-            destination=args.destination.upper(),
-            departure_date=dep_date.isoformat(),
-            adults=args.adults,
-            max_results=args.max_results,
-            non_stop=args.non_stop,
-        )
-        if quote:
-            quotes.append(quote)
-            print(
-                f"{quote.departure_date}: {quote.price_total:.2f} {quote.currency} "
-                f"({quote.offers_found} offers)"
-            )
-        else:
-            print(f"{dep_date.isoformat()}: no offers")
+    quotes = search_december_flights(
+        client=client,
+        origin=args.origin,
+        destination=args.destination,
+        start=start,
+        end=end,
+        adults=args.adults,
+        max_results=args.max_results,
+        non_stop=args.non_stop,
+    )
 
     if not quotes:
-        print("\nNo valid offers found for any date.")
+        print("No valid offers found for December dates in your range.")
         return
 
-    best = min(quotes, key=lambda q: q.price_total)
-    print("\nBest option")
-    print(
-        f"{best.departure_date}: {best.price_total:.2f} {best.currency} "
-        f"({best.offers_found} offers)"
-    )
+    for quote in quotes:
+        print(
+            f"{quote.departure_date}: {quote.price_total:.2f} {quote.currency} "
+            f"({quote.offers_found} offers)"
+        )
+
+    best = best_quote(quotes)
+    if best:
+        print("\nBest option")
+        print(
+            f"{best.departure_date}: {best.price_total:.2f} {best.currency} "
+            f"({best.offers_found} offers)"
+        )
 
 
 if __name__ == "__main__":

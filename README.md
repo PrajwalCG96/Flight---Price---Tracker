@@ -1,11 +1,16 @@
 # Flight Price Tracker (December Cheap Flights)
 
-This project is a lightweight Python CLI that checks cheap flight options for **December travel dates** between:
+A Python project with:
+
+- **Streamlit app** (recommended) for an interactive UI.
+- **CLI** for terminal-based usage.
+
+It checks cheap flight options for **December travel dates** between:
 
 - **Start:** 2026-12-18
 - **End:** 2027-12-24
 
-It queries the Amadeus test API and prints the lowest found fare per date, then shows the overall cheapest option.
+Data source: Amadeus test API.
 
 ## Setup
 
@@ -24,7 +29,15 @@ export AMADEUS_CLIENT_ID="your_client_id"
 export AMADEUS_CLIENT_SECRET="your_client_secret"
 ```
 
-## Usage
+## Run the Streamlit app (recommended)
+
+```bash
+streamlit run app.py
+```
+
+Then open the local URL shown in your terminal (usually `http://localhost:8501`).
+
+## Run the CLI
 
 ```bash
 cheap-flights --origin JFK --destination LHR
@@ -38,7 +51,7 @@ Optional flags:
 - `--max-results 10`
 - `--non-stop`
 
-### Example
+### CLI example
 
 ```bash
 cheap-flights --origin SFO --destination CDG --non-stop
@@ -47,5 +60,5 @@ cheap-flights --origin SFO --destination CDG --non-stop
 ## Test
 
 ```bash
-python -m pytest -q
+PYTHONPATH=src python -m pytest -q
 ```

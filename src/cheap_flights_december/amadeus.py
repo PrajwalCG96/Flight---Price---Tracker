@@ -1,21 +1,14 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any
 
 import requests
 
+from .models import FlightQuote
+
 
 AUTH_URL = "https://test.api.amadeus.com/v1/security/oauth2/token"
 SEARCH_URL = "https://test.api.amadeus.com/v2/shopping/flight-offers"
-
-
-@dataclass
-class FlightQuote:
-    departure_date: str
-    price_total: float
-    currency: str
-    offers_found: int
 
 
 class AmadeusClient:
